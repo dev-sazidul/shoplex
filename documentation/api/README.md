@@ -102,6 +102,25 @@ Base path: `/api/v1/`
 | POST | `/owner/shares/transfers/` | Execute a legally documented share transfer between two partners with append-only transaction and ownership history logging | Owner role only |
 | POST | `/owner/shares/documents/` | Record an ownership legal document (`ShareDocument`: certificate, shareholder agreement, transfer deed, valuation report) | Owner role only |
 
+## Multi-Supplier Dropshipping Integration (`/api/v1/dropshipping/*`)
+
+| Method | Path | Purpose | Access |
+| --- | --- | --- | --- |
+| GET | `/dropshipping/overview/` | Dropshipping summary metrics, provider verification matrix, supplier statuses, and Owner/authorized profit summary | Owner, Admin (`admin.suppliers.*` / `admin.orders.manage`), or Manager (`manager.analytics.business` / `manager.reports.products`) |
+| GET/POST | `/dropshipping/suppliers/` | List configured suppliers or register a new supplier and default account | `GET`: Owner or Admin (`admin.suppliers.*`); `POST`: Owner only |
+| GET/PATCH/DELETE | `/dropshipping/suppliers/{supplier_id}/` | Read, update settings/capabilities, enable/disable, or safely archive/delete a supplier | `GET`/`PATCH`: Owner or Admin (`admin.suppliers.manage`); `DELETE`: Owner only |
+| POST | `/dropshipping/suppliers/{supplier_id}/credentials/` | Encrypt and store API credentials / accounts (`MultiFernet`); plaintext is never returned | Owner role only |
+| POST | `/dropshipping/suppliers/{supplier_id}/test/` | Test live API connectivity and record connection status and sanitized sync log | Owner or Admin (`admin.suppliers.manage`) |
+| GET | `/dropshipping/suppliers/{supplier_id}/catalog/` | Browse/search supplier catalogue by keyword, category, price, and availability | Owner or Admin (`admin.suppliers.import` / `admin.suppliers.manage`) |
+| GET | `/dropshipping/suppliers/{supplier_id}/catalog/{external_product_id}/` | Preview supplier product details, variants, destination shipping quotes (`country=BD`), and BDT pricing breakdown | Owner or Admin (`admin.suppliers.import` / `admin.suppliers.manage`) |
+| POST | `/dropshipping/suppliers/{supplier_id}/import/` | Import single or bulk supplier products into SHOPLEX as platform-owned (`SHOPLEX Official`) products | Owner or Admin (`admin.suppliers.import`) |
+| GET | `/dropshipping/products/` | List imported supplier products with live vs. stale stock status and BDT pricing breakdown | Owner or Admin (`admin.suppliers.*` / `admin.products.edit`) |
+| POST | `/dropshipping/products/sync/` | Trigger manual single-product sync, full supplier sync, or failed-only retry | Owner or Admin (`admin.suppliers.manage` / `admin.suppliers.import`) |
+| GET/POST | `/dropshipping/pricing-rules/` | Read or create configurable pricing rules (`product`, `supplier`, `category`, `global`) and profit summary | `GET`: Owner or Admin (`admin.suppliers.manage` / `admin.finance.reports`); `POST`: Owner only |
+| GET | `/dropshipping/orders/` | List split supplier fulfillment orders and shipment tracking | Owner or Admin (`admin.orders.manage` / `admin.suppliers.manage`) |
+| POST | `/dropshipping/orders/{supplier_order_id}/action/` | Execute `submit`, `retry` (idempotent), `sync` (status & tracking), `cancel`, or `record_actual_costs` (Owner only) | Owner or Admin (`admin.orders.manage` / `admin.suppliers.manage`) |
+| GET | `/dropshipping/logs/` | Read sanitized supplier integration and synchronization logs | Owner or Admin (`admin.suppliers.manage` / `admin.suppliers.import`) |
+
 ## Final Owner & Admin Role Structure (16-Permission Engine)
 
 | Method | Path | Purpose | Access |

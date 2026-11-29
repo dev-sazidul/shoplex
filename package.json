@@ -1,0 +1,10 @@
+{
+  "name": "shoplex-monorepo",
+  "private": true,
+  "scripts": {
+    "dev": "./start.sh",
+    "start": "./start.sh",
+    "typecheck": "cd frontend && npm run typecheck",
+    "test": "/Users/zaragadgetfair/Desktop/shoplex/.venv/bin/python backend/manage.py test apps.accounts apps.authorization apps.sellers apps.catalog apps.commerce apps.platform apps.dropshipping"
+  }
+}

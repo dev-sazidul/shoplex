@@ -353,26 +353,29 @@ export function CustomerStorefront({ initialData = null }: { initialData?: Store
         </div>
 
         <div className="customer-hero__showcase" aria-label="Featured marketplace highlights">
-          <a className="hero-showcase-card" href="/category/electronics">
-            <span>01 / Flagship Tech</span>
-            <strong>Northline Audio &amp; Wearables</strong>
-            <small>Precision engineering · Official warranty</small>
-          </a>
-          <a className="hero-showcase-card" href="/category/fashion">
-            <span>02 / Apparel Edit</span>
-            <strong>Atelier Dhaka Heritage</strong>
-            <small>Handloom textiles &amp; tailored linen</small>
-          </a>
-          <a className="hero-showcase-card" href="/category/watches-accessories">
-            <span>03 / Horology</span>
-            <strong>Automatic Timepieces</strong>
-            <small>Sapphire crystal &amp; full-grain leather</small>
-          </a>
-          <a className="hero-showcase-card" href="/category/home-living">
-            <span>04 / Living</span>
-            <strong>Verde Ceramic Studio</strong>
-            <small>Sustainable stoneware &amp; craft</small>
-          </a>
+          {data?.featured_products?.length ? (
+            data.featured_products.slice(0, 4).map((item, idx) => (
+              <a key={item.id} className="hero-showcase-card" href={`/products/${item.slug}`}>
+                <span>0{idx + 1} / {item.category?.name ?? "Featured"}</span>
+                <strong>{item.name}</strong>
+                <small>{money(item.price)} · {item.seller?.business_name ?? "SHOPLEX"}</small>
+              </a>
+            ))
+          ) : data?.categories?.length ? (
+            data.categories.slice(0, 4).map((cat, idx) => (
+              <a key={cat.slug} className="hero-showcase-card" href={`/category/${cat.slug}`}>
+                <span>0{idx + 1} / Department</span>
+                <strong>{cat.name}</strong>
+                <small>Browse collection ↗</small>
+              </a>
+            ))
+          ) : (
+            <div className="hero-showcase-card">
+              <span>No Data Yet</span>
+              <strong>No products or categories uploaded yet</strong>
+              <small>Upload or import real products from the Owner, Admin, or Seller dashboard.</small>
+            </div>
+          )}
         </div>
       </section>
 

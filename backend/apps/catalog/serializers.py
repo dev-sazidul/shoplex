@@ -56,7 +56,7 @@ class PublicProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     brand = BrandSerializer(read_only=True)
     seller = SellerProfilePublicSerializer(read_only=True)
-    images = ProductImageSerializer(many=True, read_only=True)
+    images = serializers.SerializerMethodField()
     variants = ProductVariantSerializer(many=True, read_only=True)
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.SerializerMethodField()
@@ -69,6 +69,20 @@ class PublicProductSerializer(serializers.ModelSerializer):
             "category", "brand", "seller", "images", "variants", "average_rating", "review_count",
             "in_stock", "published_at",
         ]
+
+    @extend_schema_field(ProductImageSerializer(many=True))
+    def get_images(self, product) -> list[dict]:
+        uploaded = ProductImageSerializer(product.images.all(), many=True, context=self.context).data
+        if uploaded:
+            return list(uploaded)
+        attr_images = (product.attributes or {}).get("images")
+        if isinstance(attr_images, list) and attr_images:
+            return [
+                {"id": idx + 1, "image_url": str(url), "alt_text": product.name, "sort_order": idx}
+                for idx, url in enumerate(attr_images)
+                if url
+            ]
+        return []
 
     def get_average_rating(self, product) -> float | None:
         return getattr(product, "rating_average", None)

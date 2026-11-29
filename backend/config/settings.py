@@ -19,7 +19,7 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be configured when DJANGO_DEBUG is false.")
-    SECRET_KEY = secrets.token_urlsafe(48)
+    SECRET_KEY = "shoplex-local-dev-stable-secret-key-do-not-use-in-production-2026"
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
 
 INSTALLED_APPS = [
@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.commerce",
     "apps.sellers",
+    "apps.dropshipping",
 ]
 
 MIDDLEWARE = [
@@ -140,7 +141,25 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
-CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("DJANGO_CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",") if origin.strip()]
+DEFAULT_CORS_ORIGINS = ",".join(
+    [
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://localhost:3002",
+        "http://localhost:3003",
+        "http://localhost:3004",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3001",
+        "http://127.0.0.1:3002",
+        "http://127.0.0.1:3003",
+        "http://127.0.0.1:3004",
+    ]
+)
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("DJANGO_CORS_ALLOWED_ORIGINS", DEFAULT_CORS_ORIGINS).split(",")
+    if origin.strip()
+]
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -169,3 +188,9 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
+
+SUPPLIER_CREDENTIALS_ENCRYPTION_KEYS = [
+    k.strip() for k in os.getenv("SUPPLIER_CREDENTIALS_ENCRYPTION_KEYS", "").split(",") if k.strip()
+]
+DROPSHIPPING_HTTP_MAX_ATTEMPTS = int(os.getenv("DROPSHIPPING_HTTP_MAX_ATTEMPTS", "3"))
+DROPSHIPPING_HTTP_BACKOFF_BASE_SECONDS = float(os.getenv("DROPSHIPPING_HTTP_BACKOFF_BASE_SECONDS", "1.0"))

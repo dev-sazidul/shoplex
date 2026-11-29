@@ -17,6 +17,7 @@ import {
   StatusPill,
 } from "./index";
 import type { SidebarItem } from "./index";
+import { DropshippingSection } from "./DropshippingSection";
 import { useSession } from "./SessionProvider";
 
 function money(amount: string | number | undefined | null) {
@@ -267,6 +268,9 @@ export function AdminPortal() {
     },
     ...(staffPerms["admin.products.create"] || staffPerms["admin.products.edit"]
       ? [{ label: "SHOPLEX Products", href: "#platform-products", icon: "sparkles" as const }]
+      : []),
+    ...(staffPerms["admin.suppliers.manage"] || staffPerms["admin.suppliers.import"]
+      ? [{ label: "Dropshipping & Suppliers", href: "#dropshipping", icon: "truck" as const }]
       : []),
     ...(staffPerms["admin.orders.manage"] ? [{ label: "Orders", href: "#orders", icon: "orders" as const }] : []),
     ...(staffPerms["admin.customers.manage"] ? [{ label: "Customers", href: "#customers", icon: "user" as const }] : []),
@@ -918,6 +922,19 @@ export function AdminPortal() {
           </CardBody>
         </Card>
       )}
+
+      {activeTab === "#dropshipping" &&
+        (staffPerms["admin.suppliers.manage"] || staffPerms["admin.suppliers.import"]) && (
+          <DropshippingSection
+            apiFetch={apiFetch}
+            isOwner={false}
+            canManageSuppliers={Boolean(staffPerms["admin.suppliers.manage"])}
+            canImportProducts={Boolean(staffPerms["admin.suppliers.import"])}
+            canPublishProducts={Boolean(staffPerms["admin.products.publish"])}
+            canManageOrders={Boolean(staffPerms["admin.orders.manage"])}
+            canViewFinance={Boolean(staffPerms["admin.finance.reports"])}
+          />
+        )}
     </PortalShell>
   );
 }

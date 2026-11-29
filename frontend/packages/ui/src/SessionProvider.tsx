@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ApiError, AuthenticatedUser, AuthTokens, PortalRole } from "@shoplex/types";
 
@@ -30,9 +30,40 @@ async function errorMessage(response: Response) {
 }
 
 export function SessionProvider({ children, portalRole, allowRoles = [] }: { children: ReactNode; portalRole: PortalRole; allowRoles?: PortalRole[] }) {
+  const storageKey = `shoplex_session_${portalRole}`;
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [tokens, setTokens] = useState<AuthTokens | null>(null);
   const refreshPromise = useRef<Promise<AuthTokens | null> | null>(null);
+
+  function persistSession(nextUser: AuthenticatedUser | null, nextTokens: AuthTokens | null) {
+    setUser(nextUser);
+    setTokens(nextTokens);
+    if (typeof window === "undefined") return;
+    try {
+      if (nextUser && nextTokens) {
+        window.localStorage.setItem(storageKey, JSON.stringify({ user: nextUser, tokens: nextTokens }));
+      } else {
+        window.localStorage.removeItem(storageKey);
+      }
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { user?: AuthenticatedUser; tokens?: AuthTokens };
+      if (parsed?.user && parsed?.tokens?.access && parsed?.tokens?.refresh) {
+        setUser(parsed.user);
+        setTokens(parsed.tokens);
+      }
+    } catch {
+      window.localStorage.removeItem(storageKey);
+    }
+  }, [storageKey]);
 
   async function login(email: string, password: string) {
     const response = await fetch(`${apiBase()}/auth/login/`, {
@@ -50,8 +81,7 @@ export function SessionProvider({ children, portalRole, allowRoles = [] }: { chi
       });
       throw new Error(`This account does not have ${portalRole} portal access.`);
     }
-    setUser(result.user);
-    setTokens({ access: result.access, refresh: result.refresh });
+    persistSession(result.user, { access: result.access, refresh: result.refresh });
     return result.user;
   }
 
@@ -64,7 +94,7 @@ export function SessionProvider({ children, portalRole, allowRoles = [] }: { chi
       }).then(async (response) => {
         if (!response.ok) return null;
         const rotated = await response.json() as AuthTokens;
-        setTokens(rotated);
+        persistSession(user, rotated);
         return rotated;
       }).finally(() => {
         refreshPromise.current = null;
@@ -87,8 +117,7 @@ export function SessionProvider({ children, portalRole, allowRoles = [] }: { chi
     if (response.status === 401) {
       const refreshed = await refreshSession(tokens);
       if (!refreshed) {
-        setTokens(null);
-        setUser(null);
+        persistSession(null, null);
         throw new Error("Your session expired. Please sign in again.");
       }
       response = await makeRequest(refreshed.access);
@@ -97,15 +126,17 @@ export function SessionProvider({ children, portalRole, allowRoles = [] }: { chi
   }
 
   async function logout() {
-    if (!tokens) return;
+    if (!tokens) {
+      persistSession(null, null);
+      return;
+    }
     const response = await fetch(`${apiBase()}/auth/logout/`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokens.access}` },
       body: JSON.stringify({ refresh: tokens.refresh }),
     });
     if (!response.ok && response.status !== 401) throw new Error(await errorMessage(response));
-    setTokens(null);
-    setUser(null);
+    persistSession(null, null);
   }
 
   return <SessionContext.Provider value={{ user, tokens, login, logout, apiFetch }}>{children}</SessionContext.Provider>;

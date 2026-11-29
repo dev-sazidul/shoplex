@@ -20,6 +20,7 @@ import {
   TextInput,
 } from "./index";
 import type { SidebarItem } from "./index";
+import { DropshippingSection } from "./DropshippingSection";
 import { useSession } from "./SessionProvider";
 
 const permissionLabels: Record<string, string> = {
@@ -842,6 +843,11 @@ export function OwnerPortal() {
       href: "#finance",
       icon: "wallet",
       badge: pendingPayoutsCount ? String(pendingPayoutsCount) : undefined,
+    },
+    {
+      label: "Dropshipping & Suppliers",
+      href: "#dropshipping",
+      icon: "truck",
     },
     {
       label: "Admin Staff & Permissions",
@@ -2898,6 +2904,18 @@ export function OwnerPortal() {
             </CardBody>
           </Card>
         </>
+      )}
+
+      {activeTab === "#dropshipping" && (
+        <DropshippingSection
+          apiFetch={apiFetch}
+          isOwner={true}
+          canManageSuppliers={true}
+          canImportProducts={true}
+          canPublishProducts={true}
+          canManageOrders={true}
+          canViewFinance={true}
+        />
       )}
     </PortalShell>
   );

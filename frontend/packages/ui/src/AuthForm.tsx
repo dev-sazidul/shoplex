@@ -118,6 +118,67 @@ export function AuthForm({
             {busy ? "Signing in…" : "Sign in"}
           </Button>
 
+          <div
+            style={{
+              marginTop: 14,
+              padding: "14px 16px",
+              borderRadius: "var(--radius-sm, 10px)",
+              border: "1px solid var(--line, #e2e8f0)",
+              background: "var(--ivory, #faf9f6)",
+              fontSize: 12,
+              display: "grid",
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <strong style={{ fontSize: 12, color: "var(--ink, #0f172a)" }}>
+                Quick Demo Login (Click any account to auto-fill)
+              </strong>
+              <code style={{ fontSize: 11, color: "var(--slate, #64748b)" }}>Pass: Shoplex-Demo-2026!</code>
+            </div>
+            <div style={{ display: "grid", gap: 6 }}>
+              {[
+                { role: "Owner (:3004)", email: "owner@shoplex.local" },
+                { role: "Admin (:3002)", email: "admin@shoplex.local" },
+                { role: "Manager (:3003)", email: "manager@shoplex.local" },
+                { role: "Seller (:3001)", email: "seller@shoplex.local" },
+                { role: "Customer (:3000)", email: "customer@shoplex.local" },
+              ].map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => {
+                    setEmail(acc.email);
+                    setPassword("Shoplex-Demo-2026!");
+                    setError("");
+                  }}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "7px 10px",
+                    borderRadius: 6,
+                    border: "1px solid var(--line, #e2e8f0)",
+                    background: email === acc.email ? "#eff6ff" : "#ffffff",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    fontSize: 12,
+                  }}
+                >
+                  <span>
+                    <strong>{acc.role}:</strong> <code>{acc.email}</code>
+                  </span>
+                  <span style={{ color: "var(--cobalt, #2563eb)", fontWeight: 600, fontSize: 11 }}>
+                    Fill ↗
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: 11, color: "var(--slate, #64748b)" }}>
+              All accounts password: <strong><code>Shoplex-Demo-2026!</code></strong>
+            </div>
+          </div>
+
           <div className="auth-links">
             <a href="/password-reset">Forgot password?</a>
             <a href="/verify-email">Verify email</a>

@@ -1,6 +1,6 @@
 # SHOPLEX Project Progress
 
-Last updated: 2026-11-26 · Phase 5 Payment, Financial System, Security & Production Complete (All 5 Phases Verified)
+Last updated: 2026-11-29 · Multi-Supplier Dropshipping Integration System & All 5 Phases Complete
 
 ## Completed Modules & Features (Phases 1–5)
 
@@ -38,6 +38,16 @@ Last updated: 2026-11-26 · Phase 5 Payment, Financial System, Security & Produc
    - **Multi-Channel Async Notifications (`apps/platform/tasks.py`)**: Celery + Redis task (`deliver_notification_task`) with in-app, email, SMS, and push channel tracking.
    - **Production Deployment Package**: `docker-compose.prod.yml` (PostgreSQL 17, Redis 8, Gunicorn, Celery, Nginx TLS 1.2/1.3), `infrastructure/nginx/prod.conf`, `infrastructure/scripts/backup_postgres.sh`, `infrastructure/scripts/restore_postgres.sh`, [documentation/deployment/README.md](deployment/README.md), and [documentation/security/README.md](security/README.md).
 
+8. **Multi-Supplier Dropshipping Integration System (`apps/dropshipping/`, `DropshippingSection.tsx`)**
+   - **Modular Adapter Architecture (`apps/dropshipping/adapters/`)**:
+     - `CJDropshippingAdapter` (`active`): Official CJdropshipping REST API 2.0 (`authentication/getAccessToken`, `refreshAccessToken`, `product/list`, `product/query`, `product/stock/queryByVid`, `logistic/freightCalculate`, `shopping/order/createOrderV2`, `shopping/order/getOrderDetail`, `logistic/trackInfo`, `shopping/order/deleteOrder`) with QPS throttling and HTTP 429 exponential backoff.
+     - `CustomSupplierAdapter` (`active`): Configurable HTTPS REST adapter for any custom supplier API following the SHOPLEX contract, enabling only capabilities whose endpoint paths are configured.
+     - `AlibabaICBUAdapter` (`pending_approval`), `AliExpressAdapter` (`pending_approval`), `FahadzMartAdapter` (`awaiting_official_docs`), and `ResellAPIAdapter` (`awaiting_official_docs`): Prepared adapter structures, encrypted credential schemas, and step-by-step activation guides without scraping or fake responses.
+   - **Encrypted Credentials at Rest (`apps/dropshipping/crypto.py`)**: Multi-key Fernet encryption (`SUPPLIER_CREDENTIALS_ENCRYPTION_KEYS`) for API keys and OAuth tokens; secrets are never returned in API responses or logs.
+   - **Product Import, Pricing Rules & Inventory Sync**: Platform-owned imports (`SHOPLEX Official`), 4-scope pricing rules (`product` → `supplier` → `category` → `global`), strict separation of Estimated vs. Actual Realized Profit, stale-stock protection, and out-of-stock policies (`mark_out_of_stock` / `unpublish`).
+   - **Multi-Supplier Split-Order Fulfillment**: Customer checkout (`create_order`) automatically splits supplier-backed line items into per-supplier `SupplierOrder` records with idempotency keys and tracking propagation back to customer orders.
+   - **Centralized Dropshipping Dashboard UI (`DropshippingSection.tsx`)**: Integrated directly into the `#dropshipping` tab of `OwnerPortal.tsx` and permission-gated `AdminPortal.tsx`.
+
 ## Database Schema & Migrations
 
 - `accounts`: `0001_initial`, `0002_initial`
@@ -45,13 +55,14 @@ Last updated: 2026-11-26 · Phase 5 Payment, Financial System, Security & Produc
 - `platform`: `0001_initial` through `0004_managerprofile_is_active_and_more`
 - `catalog`: `0001_initial` through `0004_product_created_by_product_ownership_type_and_more`
 - `commerce`: `0001_initial` through `0005_paymentwebhookevent_commissionrule_product_and_more`
+- `dropshipping`: `0001_initial` (`Supplier`, `SupplierAccount`, `SupplierProduct`, `SupplierProductVariant`, `PricingRule`, `SupplierSyncLog`, `SupplierOrder`, `SupplierOrderItem`, `SupplierShipment`)
 
 ## Verification Results
 
 - `python backend/manage.py check`: passed (`0 issues`).
 - `python backend/manage.py makemigrations --check --dry-run`: passed (`No changes detected`).
 - `python backend/manage.py spectacular --validate`: passed (`0 errors, 0 warnings`).
-- `python backend/manage.py test apps.accounts apps.authorization apps.sellers apps.catalog apps.commerce apps.platform`: **44 tests passed** (covering all 5 phases + Final Owner & Admin Role Structure: 16-permission granular RBAC, immediate grant/revoke enforcement, platform-owned SHOPLEX product uploads with separate creator/source tracking, Admin seller-application block, anti-privilege-escalation checks, auth/JWT rotation, dual seller & product approvals, multi-vendor checkout, 4-tier commission math, payment webhooks, refunds, reconciliation, Manager isolation, and append-only ledger immutability).
+- `python backend/manage.py test apps.accounts apps.authorization apps.sellers apps.catalog apps.commerce apps.platform apps.dropshipping`: **48 tests passed** (covering all 5 phases + Final Owner & Admin Role Structure + Multi-Supplier Dropshipping Integration System).
 - `cd frontend && npm run typecheck`: passed (`0 errors`).
 
 ## Known Limitations & Live Third-Party Credentials Required for Production Cutover

@@ -213,6 +213,9 @@ def create_order(request, address_id, payment_method, idempotency_key, coupon_co
         payload={"order_id": str(order.pk)},
     )
     record_audit(request, "order.created", resource_type="order", resource_id=order.pk, metadata={"seller_count": len(groups), "total": str(total)})
+    from apps.dropshipping.services import split_order_to_suppliers
+
+    split_order_to_suppliers(order)
     return order
 
 
